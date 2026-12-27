@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#c9a24b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Élite Protein">
+    <title>ÉLITE PROTEIN — Catálogo en Vivo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --bg-black: #07080b;
+            --surface-black: #0f1117;
+            --card-white: #ffffff;
+            --ink-black: #0a0c10;
+            --gold: #c9a24b;
+            --gold-bright: #e3c272;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-black);
+            color: #f8fafc;
+        }
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+        .gold-card {
+            background-color: var(--card-white);
+            color: var(--ink-black);
+            border: 1.5px solid var(--gold);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(201, 162, 75, 0.16);
+        }
+        .gold-btn {
+            background-color: var(--card-white);
+            color: var(--ink-black);
+            border: 1.5px solid var(--gold);
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .gold-btn:hover:not(:disabled) {
+            background-color: #fffdf7;
+            box-shadow: 0 0 0 2px rgba(227, 194, 114, 0.35);
+        }
+        .gold-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .gold-pill {
+            background-color: var(--card-white);
+            color: var(--ink-black);
+            border: 1.5px solid var(--gold);
+        }
+        .split-calendar-gold {
+            background: linear-gradient(90deg, #07080b 0%, #0d0f14 44%, #cbd5e1 50%, #f8fafc 58%, #ffffff 100%);
+            border: 1.5px solid var(--gold);
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#c9a24b] selection:text-black">
+
+    <!-- VISTA PÚBLICA DE LA TIENDA -->
+    <div id="storeView" class="max-w-xl mx-auto px-4 py-6 pb-28 space-y-5">
+
+        <!-- Header con emblema/rayo oculto (3 toques o pulsación larga para Admin) -->
+        <header class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 shadow-2xl space-y-3.5">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <button id="secretAdminTrigger" type="button" title="ÉLITE PROTEIN"
+                    class="relative h-14 w-14 shrink-0 rounded-full bg-white border-2 border-[#c9a24b] flex items-center justify-center shadow-lg select-none">
+                    <i class="ph-fill ph-lightning text-2xl text-[#0a0c10]"></i>
+                    <span class="sr-only">Acceso privado</span>
+                </button>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#e3c272]">Calidad · Frescura</p>
+                    <h1 class="font-display text-2xl font-black tracking-tight text-white leading-tight">
+                        ÉLITE <span class="text-[#e3c272]">PROTEIN</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-300 whitespace-nowrap">Sabor a tu mesa · 0414-7236649</p>
+                </div>
+            </div>
+
+            <!-- Fila dividida: Tasa BCV del día + Carrito -->
+            <div class="grid grid-cols-[1fr_auto] gap-2.5 items-stretch">
+                <div class="gold-card rounded-2xl px-4 py-3 flex flex-col justify-center min-w-0">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#9b7424]">Tasa BCV del día</p>
+                    <p id="bcvRateDisplay" class="text-lg font-black text-[#0a0c10] truncate">Cargando...</p>
+                </div>
+                <button id="jumpCartBtn" type="button"
+                    class="gold-btn rounded-2xl px-4 py-3 flex flex-col items-center justify-center min-w-[82px] shrink-0">
+                    <i class="ph-bold ph-shopping-bag text-lg text-[#0a0c10]"></i>
+                    <span id="headerCartCount" class="text-xs font-black text-[#0a0c10] mt-0.5">0</span>
+                </button>
+            </div>
+
+            <!-- Píldora centrada En vivo · Nube + Instalar App (PWA) -->
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+                <span id="liveCloudBadge" class="rounded-full bg-[#0a0c10] text-[#e3c272] border border-[#c9a24b] px-4 py-1 text-[11px] font-bold">
+                    En vivo
+                </span>
+                <button id="installPwaBtn" type="button"
+                    class="hidden rounded-full bg-[#e3c272] text-[#0a0c10] border border-[#c9a24b] px-3.5 py-1 text-[11px] font-black">
+                    Instalar App
+                </button>
+            </div>
+        </header>
+
+        <!-- Selector tipo carpeta: Cortes / Proteína vs Granola & Maní -->
+        <nav class="grid grid-cols-2 gap-3" aria-label="Categorías">
+            <button id="tabProteinaBtn" type="button"
+                class="gold-btn rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 ring-2 ring-[#e3c272]">
+                <i class="ph-fill ph-folder-open text-base"></i>
+                Cortes &amp; Proteína
+            </button>
+            <button id="tabGranolaBtn" type="button"
+                class="gold-btn rounded-2xl px-4 py-3 text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 opacity-90">
+                <i class="ph-fill ph-folder text-base"></i>
+                Granola &amp; Maní
+            </button>
+        </nav>
+
+        <!-- Portada editorial -->
+        <section class="rounded-3xl border border-[#c9a24b]/35 bg-[#0d0f14] p-5">
+            <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#e3c272]">Selección en vivo</p>
+            <h2 class="font-display text-3xl font-extrabold text-white leading-tight mt-1">
+                Proteína que <span class="text-[#e3c272]">rinde.</span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-1.5">
+                Paquetes pesados al vacío y carpetas de granola/maní con stock sincronizado al instante.
+            </p>
+        </section>
+
+        <!-- VISTA 1: CARPETAS DE CORTES (PROTEÍNA) -->
+        <section id="proteinaFoldersView" class="space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="text-base font-extrabold text-white">Carpetas disponibles</h3>
+                <span class="text-[11px] text-[#e3c272] font-semibold">Tiempo real</span>
+            </div>
+            <div id="proteinaFoldersList" class="space-y-3"></div>
+        </section>
+
+        <!-- VISTA 2: PAQUETES DE UN CORTE SELECCIONADO -->
+        <section id="proteinaPackagesView" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <button id="backToFoldersBtn" type="button"
+                    class="gold-btn rounded-xl px-3.5 py-2 text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="ph-bold ph-arrow-left"></i> Volver a carpetas
+                </button>
+                <span id="selectedFolderCount" class="text-xs text-slate-400"></span>
+            </div>
+            <div>
+                <h3 id="selectedFolderTitle" class="font-display text-2xl font-extrabold text-white"></h3>
+                <p class="text-xs text-slate-400">Paquetes únicos ordenados por precio · Regla automática en Pechuga (&lt;600g media / ≥600g entera).</p>
+            </div>
+            <div id="proteinaPackagesGrid" class="grid grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- VISTA 3: CARPETAS DE GRANOLA, MANÍ Y FRUTOS SECOS (STOCK FIJO) -->
+        <section id="granolaFoldersView" class="hidden space-y-3">
+            <div class="flex items-center justify-between px-1">
+                <h3 class="text-base font-extrabold text-white">Granola, Maní y Frutos Secos</h3>
+                <span class="text-[11px] text-[#e3c272] font-semibold">Peso y precio fijo</span>
+            </div>
+            <div id="granolaFoldersGrid" class="space-y-3"></div>
+        </section>
+
+        <!-- CARRITO Y CHECKOUT -->
+        <section id="cartSection" class="gold-card rounded-3xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#c9a24b]/40 pb-3">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#9b7424]">Tu selección</p>
+                    <h3 class="font-display text-2xl font-extrabold text-[#0a0c10]">Carrito</h3>
+                </div>
+                <span id="cartBadge" class="gold-pill rounded-full px-3.5 py-1 text-xs font-black">0</span>
+            </div>
+
+            <div id="cartItemsList" class="space-y-2.5 text-xs text-slate-700">
+                <p class="rounded-2xl border border-dashed border-[#c9a24b] bg-[#fffdf7] p-4 text-center text-slate-600">
+                    Tu carrito está vacío. Agrega paquetes o granola/maní del catálogo.
+                </p>
+            </div>
+
+            <div class="rounded-2xl bg-[#0a0c10] text-white p-4 space-y-1.5 border border-[#c9a24b]">
+                <div class="flex justify-between text-xs text-slate-300">
+                    <span>Total USD</span>
+                    <span id="cartTotalUsd" class="font-extrabold text-[#e3c272] text-base">$0.00</span>
+                </div>
+                <div class="flex justify-between text-xs text-slate-300">
+                    <span>Total Bs.</span>
+                    <span id="cartTotalBs" class="font-extrabold text-white text-base">Bs. 0,00</span>
+                </div>
+                <div id="balanceRow" class="hidden justify-between text-xs pt-1 border-t border-slate-800">
+                    <span class="text-[#e3c272] font-bold">Saldo restante por pagar</span>
+                    <span id="cartRemainingUsd" class="font-black text-emerald-300">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Datos del cliente y entrega -->
+            <div class="space-y-3 pt-1">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="customerName" class="block text-[11px] font-extrabold text-[#0a0c10] mb-1">Nombre</label>
+                        <input id="customerName" type="text" placeholder="Tu nombre"
+                            class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2.5 text-xs text-[#0a0c10] focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="customerCedula" class="block text-[11px] font-extrabold text-[#0a0c10] mb-1">Cédula</label>
+                        <input id="customerCedula" type="text" inputmode="numeric" placeholder="V-12345678"
+                            class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2.5 text-xs text-[#0a0c10] focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="customerAddress" class="text-[11px] font-extrabold text-[#0a0c10]">Dirección / Conjunto</label>
+                        <button id="gpsDeliveryBtn" type="button"
+                            class="gold-btn rounded-lg px-2.5 py-1 text-[10px] font-extrabold flex items-center gap-1">
+                            <i class="ph-bold ph-crosshair"></i> Mi ubicación
+                        </button>
+                    </div>
+                    <input id="customerAddress" type="text" placeholder="Conjunto, edificio/torre, casa o apto"
+                        class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2.5 text-xs text-[#0a0c10] focus:outline-none">
+                    <p class="text-[10px] font-semibold text-slate-600 mt-1">Delivery disponible solo en los tres conjuntos.</p>
+                </div>
+
+                <!-- Métodos de pago -->
+                <div>
+                    <label for="paymentMethod" class="block text-[11px] font-extrabold text-[#0a0c10] mb-1">Método de pago</label>
+                    <select id="paymentMethod"
+                        class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2.5 text-xs font-bold text-[#0a0c10] focus:outline-none">
+                        <option value="pago_movil">Pago Móvil (completo)</option>
+                        <option value="transferencia">Transferencia (completa)</option>
+                        <option value="abono_pm">Abono una parte ahorita y pago lo demás después (Pago Móvil)</option>
+                        <option value="abono_tr">Abono una parte ahorita y pago lo demás después (Transferencia)</option>
+                        <option value="pagar_despues_pm">Pagar después (Pago Móvil)</option>
+                        <option value="pagar_despues_tr">Pagar después (Transferencia)</option>
+                        <option value="divisas">Divisas (al entregar)</option>
+                    </select>
+                </div>
+
+                <!-- Datos de Pago Móvil -->
+                <div id="pagoMovilBox" class="rounded-2xl border border-[#c9a24b] bg-[#fffdf7] p-3 text-xs text-[#0a0c10] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold">Datos Pago Móvil</span>
+                        <button id="copyPagoMovilBtn" type="button" class="gold-btn rounded-lg px-2.5 py-1 text-[10px] font-extrabold">
+                            Copiar datos
+                        </button>
+                    </div>
+                    <p id="pagoMovilText" class="text-[11px] text-slate-700"></p>
+                </div>
+
+                <!-- Datos de Transferencia -->
+                <div id="transferenciaBox" class="hidden rounded-2xl border border-[#c9a24b] bg-[#fffdf7] p-3 text-xs text-[#0a0c10] space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-extrabold">Datos Transferencia</span>
+                        <button id="copyTransferenciaBtn" type="button" class="gold-btn rounded-lg px-2.5 py-1 text-[10px] font-extrabold">
+                            Copiar cuenta
+                        </button>
+                    </div>
+                    <p id="transferenciaText" class="text-[11px] text-slate-700"></p>
+                </div>
+
+                <!-- Abono parcial -->
+                <div id="abonoBox" class="hidden rounded-2xl border border-[#c9a24b] bg-[#fffdf7] p-3 space-y-2">
+                    <label id="abonoUsdLabel" for="abonoUsdInput" class="block text-[11px] font-extrabold text-[#0a0c10]">¿Cuánto abonas ahorita? (USD)</label>
+                    <input id="abonoUsdInput" type="number" step="0.01" min="0" placeholder="Ej. 10.00"
+                        class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2 text-xs text-[#0a0c10]">
+                    <label for="abonoDueDateInput" class="block text-[11px] font-extrabold text-[#0a0c10]">Fecha para pagar el resto</label>
+                    <input id="abonoDueDateInput" type="date"
+                        class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2 text-xs text-[#0a0c10]">
+                </div>
+
+                <!-- Fecha de pago pendiente -->
+                <div id="dueDateBox" class="hidden rounded-2xl border border-[#c9a24b] bg-[#fffdf7] p-3 space-y-2">
+                    <label for="dueDateInput" class="block text-[11px] font-extrabold text-[#0a0c10]">Fecha en la que pagarás</label>
+                    <input id="dueDateInput" type="date"
+                        class="w-full rounded-xl border border-[#c9a24b] bg-white px-3 py-2 text-xs text-[#0a0c10]">
+                </div>
+
+                <!-- Calendario bipartido con marco dorado -->
+                <div id="paymentCalendarBox" class="hidden split-calendar-gold rounded-2xl p-3.5 space-y-2.5 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <button id="payCalPrevBtn" type="button"
+                            class="gold-btn h-8 w-8 rounded-lg flex items-center justify-center font-black disabled:opacity-30">
+                            <i class="ph-bold ph-caret-left"></i>
+                        </button>
+                        <span id="payCalMonthLabel" class="rounded-full bg-[#0a0c10]/90 border border-[#c9a24b] px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#e3c272]"></span>
+                        <button id="payCalNextBtn" type="button"
+                            class="gold-btn h-8 w-8 rounded-lg flex items-center justify-center font-black">
+                            <i class="ph-bold ph-caret-right"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black">
+                        <span class="text-slate-300">L</span>
+                        <span class="text-slate-300">M</span>
+                        <span class="text-slate-200">M</span>
+                        <span class="text-slate-500">J</span>
+                        <span class="text-slate-700">V</span>
+                        <span class="text-slate-800">S</span>
+                        <span class="text-slate-900">D</span>
+                    </div>
+                    <div id="payCalGrid" class="grid grid-cols-7 gap-1"></div>
+                    <p id="payCalHint" class="text-[10px] font-bold text-[#e3c272] bg-[#0a0c10]/85 border border-[#c9a24b]/60 rounded-lg px-2.5 py-1.5">
+                        Días anteriores tachados · Desde hoy en adelante.
+                    </p>
+                </div>
+
+                <!-- Comprobante -->
+                <div id="receiptBox" class="rounded-2xl border border-dashed border-[#c9a24b] bg-[#fffdf7] p-3">
+                    <label for="receiptFileInput" class="block text-[11px] font-extrabold text-[#0a0c10] cursor-pointer">
+                        <span id="receiptLabel">Subir captura de pago (máx. 10 MB)</span>
+                        <input id="receiptFileInput" type="file" accept="image/*" class="hidden">
+                    </label>
+                    <p id="receiptStatus" class="text-[10px] text-slate-500 mt-1">Opcional si pagas después.</p>
+                </div>
+
+                <button id="sendOrderBtn" type="button"
+                    class="gold-btn w-full rounded-2xl py-3.5 text-sm font-black uppercase tracking-wider flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-whatsapp-logo text-lg"></i> Enviar pedido por WhatsApp
+                </button>
+            </div>
+
+            <div id="storeToast" class="hidden rounded-xl bg-[#0a0c10] text-[#e3c272] border border-[#c9a24b] px-3 py-2 text-center text-xs font-bold"></div>
+        </section>
+    </div>
+
+    <!-- MODAL PIN ADMIN -->
+    <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl border border-[#c9a24b] bg-[#0d0f14] p-6 space-y-4">
+            <h3 class="font-display text-xl font-extrabold text-white">Acceso privado</h3>
+            <input id="adminPinInput" type="password" inputmode="numeric" placeholder="PIN de administración"
+                class="w-full rounded-xl border border-[#c9a24b] bg-[#07080b] px-3.5 py-2.5 text-sm text-white focus:outline-none">
+            <p id="adminPinError" class="hidden text-xs text-rose-400 font-semibold">PIN incorrecto.</p>
+            <div class="flex gap-2">
+                <button id="cancelAdminPinBtn" type="button" class="gold-btn flex-1 rounded-xl py-2.5 text-xs font-black">Cancelar</button>
+                <button id="confirmAdminPinBtn" type="button" class="gold-btn flex-1 rounded-xl py-2.5 text-xs font-black">Entrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VISOR DE COMPROBANTE -->
+    <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl border border-[#c9a24b] bg-[#0d0f14] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-extrabold text-[#e3c272]">Comprobante de pago</h3>
+                <button id="closeReceiptModalBtn" type="button" class="gold-btn rounded-xl px-3 py-1.5 text-xs font-black">Cerrar</button>
+            </div>
+            <img id="receiptModalImg" alt="Comprobante de pago" class="w-full max-h-[70vh] rounded-2xl border border-slate-800 object-contain bg-black">
+        </div>
+    </div>
+
+    <!-- PANEL DE ADMINISTRACIÓN -->
+    <section id="adminPanel" class="hidden max-w-2xl mx-auto px-4 py-6 pb-24 space-y-5">
+        <div class="flex items-center justify-between rounded-3xl border border-[#c9a24b] bg-[#0d0f14] p-5">
+            <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-widest text-[#e3c272]">ÉLITE PROTEIN</p>
+                <h2 class="font-display text-2xl font-extrabold text-white">Panel de Administración</h2>
+            </div>
+            <button id="exitAdminBtn" type="button" class="gold-btn rounded-xl px-3.5 py-2 text-xs font-black">Salir</button>
+        </div>
+
+        <!-- Tasa BCV y Pago Móvil / Transferencia -->
+        <div class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-[#e3c272]">Tasa BCV y Datos de Pago</h3>
+            <div class="flex items-center gap-2">
+                <input id="adminBcvInput" type="number" step="0.01" placeholder="0.00"
+                    class="w-32 sm:w-40 shrink-0 rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-sm font-bold text-white">
+                <button id="adminFetchBcvBtn" type="button" class="gold-btn flex-1 min-w-0 rounded-xl px-3 py-2 text-xs font-black truncate">Actualizar BCV</button>
+            </div>
+            <input id="adminPagoMovilInput" type="text" placeholder="Pago Móvil: Banco · Teléfono · Cédula"
+                class="w-full rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-sm text-white">
+            <input id="adminTransferenciaInput" type="text" placeholder="Transferencia: Cuenta · Cédula · Nombre"
+                class="w-full rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-sm text-white">
+            <button id="saveAdminSettingsBtn" type="button" class="gold-btn rounded-xl px-4 py-2.5 text-xs font-black">Guardar cambios</button>
+        </div>
+
+        <!-- Importar desde captura de Excel -->
+        <div class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-[#e3c272]">Cargar captura de Excel (Proteína)</h3>
+            <input id="excelShotInput" type="file" accept="image/*" class="block w-full text-xs text-slate-300">
+            <img id="excelShotPreview" alt="Captura Excel" class="hidden max-h-48 rounded-xl border border-[#c9a24b]/50 object-contain">
+            <textarea id="excelRowsText" rows="4" placeholder="Pega filas: Corte, Gramos, PrecioUSD&#10;Ej. Pechuga, 450, 3.10&#10;Pechuga, 650, 4.80"
+                class="w-full rounded-xl border border-[#c9a24b]/60 bg-[#07080b] p-3 text-xs text-white"></textarea>
+            <button id="importExcelRowsBtn" type="button" class="gold-btn rounded-xl px-4 py-2.5 text-xs font-black">Importar paquetes al catálogo</button>
+        </div>
+
+        <!-- Carpetas de Granola / Maní (stock fijo) -->
+        <div class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-[#e3c272]">Carpetas Granola / Maní (Stock fijo)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <input id="granolaNameInput" type="text" placeholder="Nombre" class="rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-xs text-white">
+                <input id="granolaGramsInput" type="number" placeholder="Gramos" class="rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-xs text-white">
+                <input id="granolaPriceInput" type="number" step="0.01" placeholder="Precio $" class="rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-xs text-white">
+                <input id="granolaStockInput" type="number" placeholder="Stock" class="rounded-xl border border-[#c9a24b]/60 bg-[#07080b] px-3 py-2 text-xs text-white">
+            </div>
+            <button id="addGranolaBtn" type="button" class="gold-btn rounded-xl px-4 py-2 text-xs font-black">Agregar carpeta</button>
+            <div id="adminGranolaList" class="space-y-2"></div>
+        </div>
+
+        <!-- Fotos por corte (Pechuga tiene 2: <600g y >=600g) -->
+        <div class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-extrabold text-[#e3c272]">Fotos por corte (Pechuga: 2 fotos)</h3>
+                <span class="text-[10px] text-slate-400">Auto-comprimidas</span>
+            </div>
+            <div id="adminPhotoSlots" class="space-y-2"></div>
+        </div>
+
+        <!-- Pedidos -->
+        <div class="rounded-3xl border border-[#c9a24b]/60 bg-[#0d0f14] p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-[#e3c272]">Pedidos recientes</h3>
+            <div id="adminOrdersList" class="space-y-2.5"></div>
+        </div>
+    </section>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import { getFirestore, doc, setDoc, addDoc, deleteDoc, collection, onSnapshot, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+        import { getStorage, ref, uploadBytes, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+        const FIREBASE_CONFIG = {
+            apiKey: 'AIzaSyCzc_CqrC8FhsP1Tw0vxGF3BMavyu7ZKbY',
+            authDomain: 'van-foton.firebaseapp.com',
+            databaseURL: 'https://van-foton-default-rtdb.firebaseio.com',
+            projectId: 'van-foton',
+            storageBucket: 'van-foton.firebasestorage.app',
+            messagingSenderId: '462725579373',
+            appId: '1:462725579373:web:b41054e6b7bbc422ecb564'
+        };
+
+        const DEFAULT_STORE = {
+            bcvRate: 948.97,
+            pagoMovil: 'Banco de Venezuela · 0414-7236649 · V-00000000',
+            transferencia: 'Cuenta 0102-0000-00-0000000000 · C.I. V-00000000 · Nombre del Titular',
+            whatsapp: '584147236649',
+            pin: '1234',
+            packages: [
+                { id: 'al_1', corte: 'Alitas', grams: 737, priceUsd: 4.49, reserved: false },
+                { id: 'al_2', corte: 'Alitas', grams: 743, priceUsd: 4.52, reserved: false },
+                { id: 'ch_1', corte: 'Chuleta Ahumada', grams: 387, priceUsd: 2.94, reserved: false },
+                { id: 'ch_2', corte: 'Chuleta Ahumada', grams: 448, priceUsd: 3.37, reserved: false },
+                { id: 'pe_1', corte: 'Pechuga', grams: 440, priceUsd: 2.67, reserved: false },
+                { id: 'pe_2', corte: 'Pechuga', grams: 680, priceUsd: 4.95, reserved: false },
+                { id: 'cm_1', corte: 'Carne Molida', grams: 500, priceUsd: 3.85, reserved: false }
+            ],
+            granolaFolders: [
+                { id: 'gr_1', name: 'Granola', grams: 500, priceUsd: 4.50, stock: 10 },
+                { id: 'gr_2', name: 'Maní', grams: 250, priceUsd: 2.20, stock: 12 },
+                { id: 'gr_3', name: 'Frutos Secos', grams: 300, priceUsd: 5.40, stock: 8 }
+            ],
+            photos: {}
+        };
+
+        let storeConfig = structuredClone(DEFAULT_STORE);
+        let orders = [];
+        let cart = [];
+        let selectedFolder = null;
+        let currentTab = 'proteina';
+        let receiptFile = null;
+        let deliveryCoords = null;
+        let payCalCursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+        let deferredPwaPrompt = null;
+        let db = null;
+        let storage = null;
+
+        const $ = (id) => document.getElementById(id);
+
+        function setupPwaManifest() {
+            try {
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0a0c10"/><circle cx="256" cy="256" r="196" fill="#ffffff" stroke="#c9a24b" stroke-width="24"/><path d="M196 150h60l60 36 60-36v38l-60 28-60-28-60 28v-38z" fill="#c9a24b"/><text x="256" y="295" text-anchor="middle" font-family="Georgia,serif" font-size="78" font-weight="900" fill="#0a0c10">ÉLITE</text><text x="256" y="352" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="800" letter-spacing="8" fill="#9b7424">PROTEIN</text></svg>`;
+                const iconUrl = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
+                const manifest = {
+                    name: 'ÉLITE PROTEIN',
+                    short_name: 'Élite Protein',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#07080b',
+                    theme_color: '#c9a24b',
+                    icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const link = document.createElement('link');
+                link.rel = 'manifest';
+                link.href = URL.createObjectURL(blob);
+                document.head.appendChild(link);
+            } catch {}
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            $('installPwaBtn').classList.remove('hidden');
+        });
+
+        $('installPwaBtn').addEventListener('click', async () => {
+            if (!deferredPwaPrompt) return;
+            deferredPwaPrompt.prompt();
+            await deferredPwaPrompt.userChoice;
+            deferredPwaPrompt = null;
+            $('installPwaBtn').classList.add('hidden');
+        });
+
+        function normalizePhotoKey(str) {
+            return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, '_');
+        }
+
+        function getCutPhoto(corte, grams = 0) {
+            const photos = storeConfig.photos || {};
+            const key = normalizePhotoKey(corte);
+            if (key.includes('pechuga')) {
+                const isWhole = Number(grams) >= 600;
+                return photos[isWhole ? 'pechuga_entera' : 'pechuga_media'] || photos.pechuga_entera || photos.pechuga_media || '';
+            }
+            return photos[key] || '';
+        }
+
+        async function compressPhoto(file, maxWidth = 640, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, maxWidth / img.width);
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function showToast(msg) {
+            const el = $('storeToast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(showToast._t);
+            showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+        }
+
+        function formatBs(usd) {
+            const rate = Number(storeConfig.bcvRate) || 0;
+            const val = (Number(usd) || 0) * rate;
+            return 'Bs. ' + val.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatPackageLabel(pkg) {
+            if (String(pkg.corte).toLowerCase().includes('pechuga')) {
+                const mode = Number(pkg.grams) >= 600 ? 'Pechuga entera (2 lados)' : 'Media pechuga (1 lado)';
+                return `${pkg.corte} · ${mode}`;
+            }
+            return `${pkg.corte}`;
+        }
+
+        function getTodayIso() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getCurrentMonthStart() {
+            const now = new Date();
+            return new Date(now.getFullYear(), now.getMonth(), 1);
+        }
+
+        function getActivePaymentDateInput() {
+            const m = $('paymentMethod').value;
+            if (m === 'abono_pm' || m === 'abono_tr') return $('abonoDueDateInput');
+            if (m === 'pagar_despues_pm' || m === 'pagar_despues_tr') return $('dueDateInput');
+            return null;
+        }
+
+        function renderPaymentCalendar() {
+            const m = $('paymentMethod').value;
+            const show = m === 'abono_pm' || m === 'abono_tr' || m === 'pagar_despues_pm' || m === 'pagar_despues_tr';
+            $('paymentCalendarBox').classList.toggle('hidden', !show);
+            if (!show) return;
+
+            const todayIso = getTodayIso();
+            const currentMonthStart = getCurrentMonthStart();
+            if (payCalCursor < currentMonthStart) payCalCursor = currentMonthStart;
+
+            const targetInput = getActivePaymentDateInput();
+            if (targetInput) {
+                targetInput.min = todayIso;
+                if (targetInput.value && targetInput.value < todayIso) targetInput.value = todayIso;
+            }
+            const selectedIso = targetInput?.value || '';
+
+            const year = payCalCursor.getFullYear();
+            const month = payCalCursor.getMonth();
+            $('payCalMonthLabel').textContent = payCalCursor.toLocaleDateString('es-VE', { month: 'long', year: 'numeric' });
+            $('payCalPrevBtn').disabled = payCalCursor <= currentMonthStart;
+
+            const firstDay = new Date(year, month, 1);
+            const startOffset = (firstDay.getDay() + 6) % 7;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            const cells = [];
+            for (let i = 0; i < startOffset; i++) cells.push('<div></div>');
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const col = (startOffset + day - 1) % 7;
+                const isDarkSide = col <= 2;
+                const isPast = iso < todayIso;
+                const isSelected = iso === selectedIso && !isPast;
+
+                cells.push(`
+                    <button type="button" data-pay-date="${iso}" ${isPast ? 'disabled' : ''}
+                        class="h-8 rounded-lg text-[11px] font-extrabold border transition ${
+                            isPast
+                                ? 'bg-black/50 text-slate-500 border-slate-700/50 line-through decoration-rose-400 opacity-45 cursor-not-allowed'
+                                : (isDarkSide
+                                    ? 'bg-[#0a0c10]/90 text-white border-[#c9a24b]/60 hover:border-[#e3c272]'
+                                    : 'bg-white/95 text-[#0a0c10] border-[#c9a24b] hover:bg-[#fffdf7]')
+                        } ${isSelected ? 'ring-2 ring-[#e3c272] bg-[#c9a24b] text-[#0a0c10]' : ''}">
+                        ${day}
+                    </button>
+                `);
+            }
+
+            $('payCalGrid').innerHTML = cells.join('');
+            const isAbono = m === 'abono_pm' || m === 'abono_tr';
+            const channelText = (m === 'abono_tr' || m === 'pagar_despues_tr') ? 'Transferencia' : 'Pago Móvil';
+            $('payCalHint').textContent = isAbono
+                ? `Selecciona la fecha para pagar el saldo restante por ${channelText} (días anteriores tachados).`
+                : `Selecciona la fecha en la que pagarás por ${channelText} (días anteriores tachados).`;
+            $('payCalGrid').querySelectorAll('[data-pay-date]:not([disabled])').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const inp = getActivePaymentDateInput();
+                    if (!inp) return;
+                    inp.value = btn.dataset.payDate;
+                    renderPaymentCalendar();
+                });
+            });
+        }
+
+        $('payCalPrevBtn').addEventListener('click', () => {
+            const prev = new Date(payCalCursor.getFullYear(), payCalCursor.getMonth() - 1, 1);
+            if (prev >= getCurrentMonthStart()) {
+                payCalCursor = prev;
+                renderPaymentCalendar();
+            }
+        });
+        $('payCalNextBtn').addEventListener('click', () => {
+            payCalCursor = new Date(payCalCursor.getFullYear(), payCalCursor.getMonth() + 1, 1);
+            renderPaymentCalendar();
+        });
+        $('abonoDueDateInput').addEventListener('change', renderPaymentCalendar);
+        $('dueDateInput').addEventListener('change', renderPaymentCalendar);
+
+        function renderHeaderAndRates() {
+            const rate = Number(storeConfig.bcvRate) || 0;
+            $('bcvRateDisplay').textContent = rate > 0 ? `Bs. ${rate.toFixed(2)}` : 'No configurada';
+            $('pagoMovilText').textContent = storeConfig.pagoMovil;
+            $('transferenciaText').textContent = storeConfig.transferencia;
+        }
+
+        function renderProteinaFolders() {
+            const available = (storeConfig.packages || []).filter(p => !p.reserved);
+            const map = new Map();
+            for (const p of available) {
+                if (!map.has(p.corte)) map.set(p.corte, []);
+                map.get(p.corte).push(p);
+            }
+
+            const container = $('proteinaFoldersList');
+            if (!map.size) {
+                container.innerHTML = '<div class="gold-card rounded-2xl p-4 text-xs text-slate-700">No hay paquetes disponibles por ahora.</div>';
+                return;
+            }
+
+            container.innerHTML = Array.from(map.entries()).map(([corte, items]) => {
+                const minPrice = Math.min(...items.map(i => Number(i.priceUsd) || 0));
+                const photoUrl = getCutPhoto(corte, items[0]?.grams || 0);
+                return `
+                    <button type="button" data-open-folder="${corte.replace(/"/g, '&quot;')}"
+                        class="gold-card w-full rounded-2xl p-4 flex items-center justify-between gap-3 text-left hover:brightness-[0.99] transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${photoUrl
+                                ? `<img src="${photoUrl}" alt="${corte}" class="h-12 w-12 rounded-xl object-cover border border-[#c9a24b] shrink-0">`
+                                : `<div class="h-11 w-11 rounded-xl bg-[#0a0c10] text-[#e3c272] border border-[#c9a24b] flex items-center justify-center shrink-0"><i class="ph-fill ph-folder-notch-open text-xl"></i></div>`
+                            }
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#9b7424]">Carpeta · Corte</p>
+                                <p class="text-base font-black text-[#0a0c10] truncate">${corte}</p>
+                                <p class="text-xs text-slate-600">${items.length} paquete${items.length === 1 ? '' : 's'} disponibles</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="block text-[10px] font-bold text-slate-500">Desde</span>
+                            <span class="text-base font-black text-[#0a0c10]">$${minPrice.toFixed(2)}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.querySelectorAll('[data-open-folder]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedFolder = btn.dataset.openFolder;
+                    renderProteinaPackages();
+                });
+            });
+        }
+
+        function renderProteinaPackages() {
+            if (!selectedFolder) return;
+            const items = (storeConfig.packages || [])
+                .filter(p => p.corte === selectedFolder && !p.reserved)
+                .sort((a, b) => Number(a.priceUsd) - Number(b.priceUsd));
+
+            $('proteinaFoldersView').classList.add('hidden');
+            $('proteinaPackagesView').classList.remove('hidden');
+            $('selectedFolderTitle').textContent = selectedFolder;
+            $('selectedFolderCount').textContent = `${items.length} disponible${items.length === 1 ? '' : 's'}`;
+
+            const grid = $('proteinaPackagesGrid');
+            if (!items.length) {
+                grid.innerHTML = '<p class="col-span-2 text-xs text-slate-400">Sin paquetes disponibles en este corte.</p>';
+                return;
+            }
+
+            grid.innerHTML = items.map(pkg => {
+                const inCart = cart.some(c => c.key === `pkg_${pkg.id}`);
+                const photoUrl = getCutPhoto(pkg.corte, pkg.grams);
+                return `
+                    <article class="gold-card rounded-2xl p-3.5 flex flex-col justify-between gap-3">
+                        <div>
+                            ${photoUrl ? `<img src="${photoUrl}" alt="${pkg.corte}" class="w-full h-24 rounded-xl object-cover border border-[#c9a24b]/60 mb-2">` : ''}
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="rounded-full bg-[#0a0c10] text-[#e3c272] px-2.5 py-0.5 text-[10px] font-extrabold">${pkg.grams} g</span>
+                                <span class="text-[10px] font-bold text-[#9b7424]">Paquete único</span>
+                            </div>
+                            <p class="text-xs font-extrabold text-[#0a0c10] mt-2 leading-snug">${formatPackageLabel(pkg)}</p>
+                        </div>
+                        <div>
+                            <p class="text-base font-black text-[#0a0c10]">$${Number(pkg.priceUsd).toFixed(2)}</p>
+                            <p class="text-[10px] text-slate-600 mb-2">${formatBs(pkg.priceUsd)}</p>
+                            <button type="button" data-add-pkg="${pkg.id}" ${inCart ? 'disabled' : ''}
+                                class="gold-btn w-full rounded-xl py-2 text-xs font-black ${inCart ? 'opacity-50' : ''}">
+                                ${inCart ? 'En carrito' : 'Agregar'}
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('[data-add-pkg]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const pkg = (storeConfig.packages || []).find(p => p.id === btn.dataset.addPkg);
+                    if (!pkg || pkg.reserved) return;
+                    const key = `pkg_${pkg.id}`;
+                    if (cart.some(c => c.key === key)) return;
+                    cart.push({
+                        key,
+                        kind: 'package',
+                        id: pkg.id,
+                        title: formatPackageLabel(pkg),
+                        grams: pkg.grams,
+                        priceUsd: Number(pkg.priceUsd),
+                        qty: 1
+                    });
+                    renderProteinaPackages();
+                    renderCart();
+                    showToast('Paquete agregado al carrito.');
+                });
+            });
+        }
+
+        function renderGranolaFolders() {
+            const folders = storeConfig.granolaFolders || [];
+            const grid = $('granolaFoldersGrid');
+            if (!folders.length) {
+                grid.innerHTML = '<div class="gold-card rounded-2xl p-4 text-xs text-slate-700">Sin carpetas de granola o maní.</div>';
+                return;
+            }
+
+            grid.innerHTML = folders.map(item => {
+                const key = `gr_${item.id}`;
+                const inCart = cart.find(c => c.key === key)?.qty || 0;
+                const remainingStock = Math.max(0, (Number(item.stock) || 0) - inCart);
+                const photoUrl = getCutPhoto(item.name, item.grams);
+
+                return `
+                    <div class="gold-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            ${photoUrl ? `<img src="${photoUrl}" alt="${item.name}" class="h-12 w-12 rounded-xl object-cover border border-[#c9a24b] shrink-0">` : ''}
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#9b7424]">Carpeta · Stock fijo (${item.grams} g)</p>
+                                <p class="text-base font-black text-[#0a0c10] truncate">${item.name}</p>
+                                <p class="text-xs font-bold text-[#0a0c10]">$${Number(item.priceUsd).toFixed(2)} <span class="text-slate-600 font-normal">· ${formatBs(item.priceUsd)}</span></p>
+                                <p class="text-[10px] text-slate-600 mt-0.5">Disponibles: ${remainingStock}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-gr-minus="${item.id}" class="gold-btn h-9 w-9 rounded-xl font-black text-sm">−</button>
+                            <span class="w-6 text-center text-sm font-black text-[#0a0c10]">${inCart}</span>
+                            <button type="button" data-gr-plus="${item.id}" ${remainingStock <= 0 ? 'disabled' : ''}
+                                class="gold-btn h-9 w-9 rounded-xl font-black text-sm ${remainingStock <= 0 ? 'opacity-40' : ''}">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.querySelectorAll('[data-gr-plus]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const item = (storeConfig.granolaFolders || []).find(g => g.id === btn.dataset.grPlus);
+                    if (!item) return;
+                    const key = `gr_${item.id}`;
+                    const existing = cart.find(c => c.key === key);
+                    const currentQty = existing ? existing.qty : 0;
+                    if (currentQty >= (Number(item.stock) || 0)) return;
+                    if (existing) existing.qty += 1;
+                    else cart.push({
+                        key,
+                        kind: 'granola',
+                        id: item.id,
+                        title: `${item.name} (${item.grams}g)`,
+                        grams: item.grams,
+                        priceUsd: Number(item.priceUsd),
+                        qty: 1
+                    });
+                    renderGranolaFolders();
+                    renderCart();
+                });
+            });
+
+            grid.querySelectorAll('[data-gr-minus]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = `gr_${btn.dataset.grMinus}`;
+                    const idx = cart.findIndex(c => c.key === key);
+                    if (idx === -1) return;
+                    if (cart[idx].qty > 1) cart[idx].qty -= 1;
+                    else cart.splice(idx, 1);
+                    renderGranolaFolders();
+                    renderCart();
+                });
+            });
+        }
+
+        function renderCart() {
+            const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+            const totalUsd = cart.reduce((sum, i) => sum + i.qty * i.priceUsd, 0);
+            $('headerCartCount').textContent = String(totalQty);
+            $('cartBadge').textContent = String(totalQty);
+            $('cartTotalUsd').textContent = `$${totalUsd.toFixed(2)}`;
+            $('cartTotalBs').textContent = formatBs(totalUsd);
+
+            const method = $('paymentMethod').value;
+            const abono = Math.max(0, parseFloat($('abonoUsdInput').value) || 0);
+            if (method === 'abono_pm' || method === 'abono_tr') {
+                $('balanceRow').classList.remove('hidden');
+                $('balanceRow').classList.add('flex');
+                $('cartRemainingUsd').textContent = `$${Math.max(0, totalUsd - abono).toFixed(2)}`;
+            } else {
+                $('balanceRow').classList.add('hidden');
+                $('balanceRow').classList.remove('flex');
+            }
+
+            const list = $('cartItemsList');
+            if (!cart.length) {
+                list.innerHTML = '<p class="rounded-2xl border border-dashed border-[#c9a24b] bg-[#fffdf7] p-4 text-center text-slate-600">Tu carrito está vacío. Agrega paquetes o granola/maní del catálogo.</p>';
+                return;
+            }
+
+            list.innerHTML = cart.map((item, idx) => `
+                <div class="rounded-xl border border-[#c9a24b]/60 bg-[#fffdf7] px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="font-extrabold text-[#0a0c10] truncate">${item.title} ×${item.qty}</p>
+                        <p class="text-[10px] text-slate-600">$${(item.priceUsd * item.qty).toFixed(2)} · ${formatBs(item.priceUsd * item.qty)}</p>
+                    </div>
+                    <button type="button" data-rm-cart="${idx}" class="gold-btn rounded-lg px-2.5 py-1 text-[10px] font-extrabold">Quitar</button>
+                </div>
+            `).join('');
+
+            list.querySelectorAll('[data-rm-cart]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    cart.splice(Number(btn.dataset.rmCart), 1);
+                    renderCart();
+                    renderProteinaPackages();
+                    renderGranolaFolders();
+                });
+            });
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === 'proteina') {
+                $('tabProteinaBtn').classList.add('ring-2', 'ring-[#e3c272]', 'bg-white');
+                $('tabProteinaBtn').classList.remove('opacity-90');
+                $('tabGranolaBtn').classList.remove('ring-2', 'ring-[#e3c272]');
+                $('tabGranolaBtn').classList.add('opacity-90');
+                $('granolaFoldersView').classList.add('hidden');
+                if (selectedFolder) $('proteinaPackagesView').classList.remove('hidden');
+                else $('proteinaFoldersView').classList.remove('hidden');
+            } else {
+                $('tabGranolaBtn').classList.add('ring-2', 'ring-[#e3c272]', 'bg-white');
+                $('tabGranolaBtn').classList.remove('opacity-90');
+                $('tabProteinaBtn').classList.remove('ring-2', 'ring-[#e3c272]');
+                $('tabProteinaBtn').classList.add('opacity-90');
+                $('proteinaFoldersView').classList.add('hidden');
+                $('proteinaPackagesView').classList.add('hidden');
+                $('granolaFoldersView').classList.remove('hidden');
+            }
+        }
+
+        $('tabProteinaBtn').addEventListener('click', () => switchTab('proteina'));
+        $('tabGranolaBtn').addEventListener('click', () => switchTab('granola'));
+        $('backToFoldersBtn').addEventListener('click', () => {
+            selectedFolder = null;
+            $('proteinaPackagesView').classList.add('hidden');
+            $('proteinaFoldersView').classList.remove('hidden');
+        });
+        $('jumpCartBtn').addEventListener('click', () => $('cartSection').scrollIntoView({ behavior: 'smooth' }));
+
+        $('paymentMethod').addEventListener('change', () => {
+            const m = $('paymentMethod').value;
+            const isAbono = m === 'abono_pm' || m === 'abono_tr';
+            const isDeferred = m === 'pagar_despues_pm' || m === 'pagar_despues_tr';
+            const usesPm = m === 'pago_movil' || m === 'abono_pm' || m === 'pagar_despues_pm';
+            const usesTr = m === 'transferencia' || m === 'abono_tr' || m === 'pagar_despues_tr';
+
+            $('pagoMovilBox').classList.toggle('hidden', !usesPm);
+            $('transferenciaBox').classList.toggle('hidden', !usesTr);
+            $('abonoBox').classList.toggle('hidden', !isAbono);
+            if (isAbono) {
+                $('abonoUsdLabel').textContent = usesTr
+                    ? '¿Cuánto abonas ahorita por Transferencia? (USD)'
+                    : '¿Cuánto abonas ahorita por Pago Móvil? (USD)';
+            }
+            $('dueDateBox').classList.toggle('hidden', !isDeferred);
+            $('receiptBox').classList.toggle('hidden', m === 'divisas');
+            if (m === 'divisas') {
+                receiptFile = null;
+                $('receiptFileInput').value = '';
+                $('receiptLabel').textContent = 'Subir captura de pago (máx. 10 MB)';
+            }
+            renderPaymentCalendar();
+            renderCart();
+        });
+        $('abonoUsdInput').addEventListener('input', renderCart);
+
+        function copyTextToClipboard(value, okMsg) {
+            const text = String(value || '');
+            if (!text) {
+                showToast('No hay datos para copiar.');
+                return;
+            }
+
+            const fallbackCopy = () => {
+                try {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.top = '0';
+                    ta.style.left = '0';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, text.length);
+                    const ok = document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    if (ok) {
+                        showToast(okMsg);
+                    } else {
+                        showToast('No se pudo copiar automáticamente.');
+                    }
+                } catch {
+                    showToast('No se pudo copiar automáticamente.');
+                }
+            };
+
+            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(okMsg))
+                    .catch(() => fallbackCopy());
+            } else {
+                fallbackCopy();
+            }
+        }
+
+        $('copyPagoMovilBtn').addEventListener('click', () => {
+            copyTextToClipboard(storeConfig.pagoMovil, 'Datos de Pago Móvil copiados.');
+        });
+
+        $('copyTransferenciaBtn').addEventListener('click', () => {
+            copyTextToClipboard(storeConfig.transferencia, 'Datos de transferencia copiados.');
+        });
+
+        $('gpsDeliveryBtn').addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                showToast('GPS no disponible.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition((pos) => {
+                deliveryCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+                $('customerAddress').value = `GPS: https://maps.google.com/?q=${deliveryCoords.lat},${deliveryCoords.lon}`;
+                showToast('Ubicación GPS adjuntada.');
+            }, () => showToast('Permiso de ubicación denegado.'));
+        });
+
+        $('receiptFileInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) { receiptFile = null; return; }
+            if (file.size > 10 * 1024 * 1024) {
+                showToast('El comprobante supera los 10 MB.');
+                e.target.value = '';
+                return;
+            }
+            receiptFile = file;
+            $('receiptLabel').textContent = file.name;
+            $('receiptStatus').textContent = `Listo (${(file.size / (1024 * 1024)).toFixed(2)} MB).`;
+        });
+
+        async function syncStoreConfig(next) {
+            storeConfig = { ...storeConfig, ...next };
+            renderHeaderAndRates();
+            renderProteinaFolders();
+            if (selectedFolder) renderProteinaPackages();
+            renderGranolaFolders();
+            renderCart();
+            if (db) {
+                try {
+                    const { pin, ...publicCfg } = storeConfig;
+                    const payload = { ...publicCfg, updatedAt: Date.now() };
+                    const approxBytes = new Blob([JSON.stringify(payload)]).size;
+                    if (approxBytes > 950000) {
+                        throw new Error('documento_mayor_1mb');
+                    }
+                    await setDoc(doc(db, 'elite_protein', 'main'), payload, { merge: true });
+                } catch (err) {
+                    console.error('Error guardando catálogo en Firestore:', err);
+                    const code = err?.message === 'documento_mayor_1mb' ? 'limite-1mb-fotos' : (err?.code || 'sin-escritura');
+                    showToast(`Nube no guardó (${code}). Revisa reglas o fotos.`);
+                }
+            }
+        }
+
+        $('sendOrderBtn').addEventListener('click', async () => {
+            if (!cart.length) {
+                showToast('Tu carrito está vacío.');
+                return;
+            }
+            const name = $('customerName').value.trim() || 'Cliente';
+            const cedula = $('customerCedula').value.trim() || 'No indicada';
+            const address = $('customerAddress').value.trim() || 'Por confirmar';
+            const method = $('paymentMethod').value;
+            const totalUsd = cart.reduce((s, i) => s + i.qty * i.priceUsd, 0);
+            const isAbono = method === 'abono_pm' || method === 'abono_tr';
+            const isDeferred = method === 'divisas' || method === 'pagar_despues_pm' || method === 'pagar_despues_tr';
+            const abonoUsd = isAbono ? (parseFloat($('abonoUsdInput').value) || 0) : (isDeferred ? 0 : totalUsd);
+            const remainingUsd = Math.max(0, totalUsd - abonoUsd);
+            const dueDate = (method === 'pagar_despues_pm' || method === 'pagar_despues_tr')
+                ? ($('dueDateInput').value || '')
+                : (isAbono ? ($('abonoDueDateInput').value || '') : '');
+            let receiptUrl = '';
+            let receiptStorage = 'none';
+            if (receiptFile && method !== 'divisas') {
+                if (storage) {
+                    try {
+                        const snap = await uploadBytes(ref(storage, `elite_receipts/${Date.now()}_${receiptFile.name}`), receiptFile);
+                        receiptUrl = await getDownloadURL(snap.ref);
+                        receiptStorage = 'cloud_storage';
+                    } catch (err) {
+                        console.warn('Storage falló, usando respaldo comprimido:', err);
+                    }
+                }
+                if (!receiptUrl) {
+                    try {
+                        receiptUrl = await compressPhoto(receiptFile, 800, 0.72);
+                        receiptStorage = 'firestore_base64_fallback';
+                    } catch {
+                        showToast('No se pudo adjuntar la imagen del comprobante.');
+                    }
+                }
+            }
+
+            const nextPackages = (storeConfig.packages || []).map(pkg => {
+                const reserved = cart.some(c =>
+                    c.kind === 'package' && (
+                        c.id === pkg.id ||
+                        (
+                            String(c.title || '').toLowerCase().includes(String(pkg.corte || '').toLowerCase()) &&
+                            Number(c.grams) === Number(pkg.grams) &&
+                            Number(c.priceUsd) === Number(pkg.priceUsd)
+                        )
+                    )
+                );
+                return reserved ? { ...pkg, reserved: true } : pkg;
+            });
+            const nextGranola = (storeConfig.granolaFolders || []).map(gr => {
+                const item = cart.find(c => c.kind === 'granola' && c.id === gr.id);
+                if (!item) return gr;
+                return { ...gr, stock: Math.max(0, (Number(gr.stock) || 0) - item.qty) };
+            });
+
+            const orderEntry = {
+                name,
+                cedula,
+                address,
+                method,
+                totalUsd,
+                abonoUsd,
+                remainingUsd,
+                dueDate,
+                receiptUrl,
+                receiptStorage,
+                confirmed: false,
+                items: cart.map(c => ({
+                    kind: c.kind,
+                    id: c.id,
+                    title: c.title,
+                    qty: c.qty,
+                    priceUsd: c.priceUsd
+                })),
+                createdAt: Date.now()
+            };
+
+            if (db) {
+                await addDoc(collection(db, 'elite_orders'), orderEntry);
+            } else {
+                orders = [{ id: `local_${Date.now()}`, ...orderEntry }, ...orders];
+                renderAdminOrders();
+            }
+
+            await syncStoreConfig({ packages: nextPackages, granolaFolders: nextGranola });
+
+            const lines = cart.map(c => `• ${c.title} ×${c.qty} ($${(c.priceUsd * c.qty).toFixed(2)})`).join('\n');
+            let msg = `Hola ÉLITE PROTEIN, quiero confirmar mi pedido:\n\n${lines}\n\n` +
+                `Cliente: ${name} · C.I.: ${cedula}\n` +
+                `Entrega: ${address}\n` +
+                `Total: $${totalUsd.toFixed(2)} (${formatBs(totalUsd)})\n` +
+                `Pago: ${method}`;
+            if (isAbono) msg += ` (Abono: $${abonoUsd.toFixed(2)} · Resta: $${remainingUsd.toFixed(2)})`;
+            if (dueDate) msg += ` · Fecha pendiente: ${dueDate}`;
+            if (receiptUrl) {
+                if (String(receiptUrl).startsWith('data:')) {
+                    msg += `\nComprobante: adjunto en el Panel de Administración.`;
+                } else {
+                    msg += `\nComprobante: ${receiptUrl}`;
+                }
+            }
+
+            cart = [];
+            receiptFile = null;
+            $('receiptLabel').textContent = 'Subir captura de pago (máx. 10 MB)';
+            renderCart();
+
+            const waUrl = `https://api.whatsapp.com/send?phone=${storeConfig.whatsapp}&text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank', 'noopener,noreferrer');
+        });
+
+        let taps = 0, tapTimer = null, pressTimer = null;
+        const openPin = () => {
+            $('adminPinInput').value = '';
+            $('adminPinError').classList.add('hidden');
+            $('adminPinModal').classList.remove('hidden');
+        };
+        $('secretAdminTrigger').addEventListener('click', () => {
+            taps += 1;
+            clearTimeout(tapTimer);
+            tapTimer = setTimeout(() => { taps = 0; }, 1100);
+            if (taps >= 3) { taps = 0; openPin(); }
+        });
+        $('secretAdminTrigger').addEventListener('touchstart', () => {
+            pressTimer = setTimeout(openPin, 700);
+        }, { passive: true });
+        $('secretAdminTrigger').addEventListener('touchend', () => clearTimeout(pressTimer));
+
+        $('cancelAdminPinBtn').addEventListener('click', () => $('adminPinModal').classList.add('hidden'));
+        $('closeReceiptModalBtn').addEventListener('click', () => $('receiptModal').classList.add('hidden'));
+        $('receiptModal').addEventListener('click', (e) => {
+            if (e.target === $('receiptModal')) $('receiptModal').classList.add('hidden');
+        });
+        $('confirmAdminPinBtn').addEventListener('click', () => {
+            if ($('adminPinInput').value.trim() === storeConfig.pin) {
+                $('adminPinModal').classList.add('hidden');
+                $('storeView').classList.add('hidden');
+                $('adminPanel').classList.remove('hidden');
+                $('adminBcvInput').value = storeConfig.bcvRate ? Number(storeConfig.bcvRate).toFixed(2) : '';
+                $('adminPagoMovilInput').value = storeConfig.pagoMovil || '';
+                $('adminTransferenciaInput').value = storeConfig.transferencia || '';
+                renderAdminPhotos();
+                renderAdminGranola();
+                renderAdminOrders();
+            } else {
+                $('adminPinError').classList.remove('hidden');
+            }
+        });
+        $('exitAdminBtn').addEventListener('click', () => {
+            $('adminPanel').classList.add('hidden');
+            $('storeView').classList.remove('hidden');
+        });
+
+        async function fetchBcv(silent = false) {
+            try {
+                const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial');
+                const data = await res.json();
+                const rawRate = Number(data?.promedio || data?.venta || 0);
+                const rate = Number(rawRate.toFixed(2));
+                if (rate > 0) {
+                    $('adminBcvInput').value = rate.toFixed(2);
+                    await syncStoreConfig({ bcvRate: rate });
+                    if (!silent) showToast(`Tasa BCV actualizada: Bs. ${rate.toFixed(2)}`);
+                }
+            } catch {
+                if (!silent) showToast('No se pudo consultar BCV.');
+            }
+        }
+        $('adminFetchBcvBtn').addEventListener('click', () => fetchBcv(false));
+
+        $('saveAdminSettingsBtn').addEventListener('click', async () => {
+            const parsedBcv = parseFloat($('adminBcvInput').value);
+            const bcv = Number.isFinite(parsedBcv) && parsedBcv > 0 ? Number(parsedBcv.toFixed(2)) : Number((storeConfig.bcvRate || 0).toFixed(2));
+            $('adminBcvInput').value = bcv.toFixed(2);
+            const pagoMovil = $('adminPagoMovilInput').value.trim() || storeConfig.pagoMovil;
+            const transferencia = $('adminTransferenciaInput').value.trim() || storeConfig.transferencia;
+            await syncStoreConfig({ bcvRate: bcv, pagoMovil, transferencia });
+            showToast('Configuración guardada en vivo.');
+        });
+
+        $('excelShotInput').addEventListener('change', (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const img = $('excelShotPreview');
+            img.src = URL.createObjectURL(file);
+            img.classList.remove('hidden');
+            showToast('Captura cargada. Verifica o pega las filas abajo.');
+        });
+
+        $('importExcelRowsBtn').addEventListener('click', async () => {
+            const raw = $('excelRowsText').value.trim();
+            if (!raw) {
+                showToast('Pega o escribe al menos una fila del Excel.');
+                return;
+            }
+            const parsed = raw.split(/\r?\n/).map((line, idx) => {
+                const parts = line.split(/[,;\t|]+/).map(s => s.trim()).filter(Boolean);
+                if (parts.length < 3) return null;
+                const corte = parts[0];
+                const grams = parseFloat(parts[1].replace(/[^\d.]/g, '')) || 500;
+                const priceUsd = parseFloat(parts[2].replace(/[^\d.]/g, '')) || 0;
+                if (priceUsd <= 0) return null;
+                return { id: `xl_${Date.now()}_${idx}`, corte, grams, priceUsd, reserved: false };
+            }).filter(Boolean);
+
+            if (!parsed.length) {
+                showToast('Formato no reconocido. Usa: Corte, Gramos, PrecioUSD');
+                return;
+            }
+            await syncStoreConfig({ packages: [...parsed, ...(storeConfig.packages || [])] });
+            $('excelRowsText').value = '';
+            renderAdminPhotos();
+            showToast(`${parsed.length} paquete(s) importados al catálogo.`);
+        });
+
+        $('addGranolaBtn').addEventListener('click', async () => {
+            const name = $('granolaNameInput').value.trim();
+            const grams = parseFloat($('granolaGramsInput').value) || 250;
+            const priceUsd = parseFloat($('granolaPriceInput').value) || 0;
+            const stock = parseInt($('granolaStockInput').value, 10) || 0;
+            if (!name || priceUsd <= 0) {
+                showToast('Completa nombre y precio.');
+                return;
+            }
+            const next = [...(storeConfig.granolaFolders || []), { id: `gr_${Date.now()}`, name, grams, priceUsd, stock }];
+            await syncStoreConfig({ granolaFolders: next });
+            $('granolaNameInput').value = '';
+            $('granolaGramsInput').value = '';
+            $('granolaPriceInput').value = '';
+            $('granolaStockInput').value = '';
+            renderAdminGranola();
+            renderAdminPhotos();
+            showToast('Carpeta guardada.');
+        });
+
+        function renderAdminGranola() {
+            const box = $('adminGranolaList');
+            box.innerHTML = (storeConfig.granolaFolders || []).map(g => `
+                <div class="flex items-center justify-between rounded-xl border border-slate-800 bg-[#0d0f14] px-3 py-2 text-xs">
+                    <span><strong class="text-white">${g.name}</strong> (${g.grams}g) · $${Number(g.priceUsd).toFixed(2)}</span>
+                    <span class="text-[#e3c272] font-bold">Stock: ${g.stock}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminPhotos() {
+            const box = $('adminPhotoSlots');
+            if (!box) return;
+            const cuts = Array.from(new Set((storeConfig.packages || []).map(p => p.corte).filter(Boolean)));
+            const slots = [];
+            if (cuts.some(c => normalizePhotoKey(c).includes('pechuga')) || storeConfig.photos?.pechuga_media || storeConfig.photos?.pechuga_entera) {
+                slots.push({ key: 'pechuga_media', label: 'Pechuga · Media (< 600g)' });
+                slots.push({ key: 'pechuga_entera', label: 'Pechuga · Entera (≥ 600g)' });
+            }
+            for (const c of cuts) {
+                if (normalizePhotoKey(c).includes('pechuga')) continue;
+                slots.push({ key: normalizePhotoKey(c), label: c });
+            }
+            for (const g of (storeConfig.granolaFolders || [])) {
+                const key = normalizePhotoKey(g.name);
+                if (!slots.some(s => s.key === key)) slots.push({ key, label: `${g.name} (Granola/Maní)` });
+            }
+
+            box.innerHTML = slots.map(slot => {
+                const url = storeConfig.photos?.[slot.key] || '';
+                return `
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-[#07080b] p-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            ${url ? `<img src="${url}" class="h-11 w-11 rounded-lg object-cover border border-[#c9a24b] shrink-0">` : `<div class="h-11 w-11 rounded-lg bg-[#0d0f14] border border-slate-800 flex items-center justify-center text-slate-500 shrink-0"><i class="ph ph-image"></i></div>`}
+                            <span class="text-xs font-bold text-white truncate">${slot.label}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            ${url ? `<a href="${url}" download="${slot.key}.jpg" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-[#c9a24b]/60 bg-[#0d0f14] px-2.5 py-1.5 text-[10px] font-bold text-[#e3c272]">Descargar</a>` : ''}
+                            <label class="gold-btn rounded-lg px-2.5 py-1.5 text-[10px] font-black cursor-pointer">
+                                Subir
+                                <input type="file" accept="image/*" data-photo-slot="${slot.key}" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.querySelectorAll('[data-photo-slot]').forEach(input => {
+                input.addEventListener('change', async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const slotKey = input.dataset.photoSlot;
+                    const compressed = await compressPhoto(file);
+                    let finalUrl = compressed;
+                    if (storage) {
+                        try {
+                            const sRef = ref(storage, `elite_photos/${slotKey}_${Date.now()}.jpg`);
+                            await uploadString(sRef, compressed, 'data_url');
+                            finalUrl = await getDownloadURL(sRef);
+                        } catch {}
+                    }
+                    const nextPhotos = { ...(storeConfig.photos || {}), [slotKey]: finalUrl };
+                    await syncStoreConfig({ photos: nextPhotos });
+                    renderAdminPhotos();
+                    showToast('Foto guardada.');
+                });
+            });
+        }
+
+        function renderAdminOrders() {
+            const box = $('adminOrdersList');
+            if (!orders.length) {
+                box.innerHTML = '<p class="text-xs text-slate-400">Sin pedidos registrados aún.</p>';
+                return;
+            }
+            box.innerHTML = orders.map(o => {
+                const isConfirmed = Boolean(o.confirmed);
+                const itemsHtml = (o.items || []).map(it => `
+                    <li class="flex items-center justify-between text-[11px] text-slate-300">
+                        <span>${it.title} ×${it.qty}</span>
+                        ${isConfirmed ? '<span class="text-emerald-400 font-black">✓ Confirmado</span>' : '<span class="text-amber-300">Por confirmar</span>'}
+                    </li>
+                `).join('');
+
+                return `
+                    <div class="rounded-xl border border-slate-800 bg-[#07080b] p-3 text-xs space-y-2">
+                        <div class="flex justify-between font-bold text-white">
+                            <span>${o.name} · C.I. ${o.cedula}</span>
+                            <span class="text-[#e3c272]">$${Number(o.totalUsd || 0).toFixed(2)}</span>
+                        </div>
+                        <p class="text-slate-400">${o.address} · Pago: ${o.method}</p>
+                        <ul class="space-y-1 border-t border-slate-800/80 pt-1.5">${itemsHtml}</ul>
+                        ${o.receiptUrl ? `
+                            <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                                <button type="button" data-view-receipt="${o.id}" class="text-[#e3c272] underline font-bold">Ver comprobante</button>
+                                <button type="button" data-download-receipt="${o.id}" class="rounded-lg border border-[#c9a24b]/60 bg-[#0d0f14] px-2.5 py-1 text-[10px] font-bold text-[#e3c272]">Descargar comprobante</button>
+                            </div>
+                        ` : ''}
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            ${!isConfirmed ? `<button type="button" data-confirm-order="${o.id}" class="rounded-lg bg-emerald-500 text-slate-950 font-black px-3 py-1.5 text-[11px]">Confirmar pago (✓)</button>` : ''}
+                            <button type="button" data-fake-order="${o.id}" class="rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 font-bold px-3 py-1.5 text-[11px]">Compra ficticia</button>
+                            <button type="button" data-delete-history="${o.id}" class="rounded-lg bg-rose-500/20 border border-rose-500/50 text-rose-200 font-bold px-3 py-1.5 text-[11px]">Borrar historial</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.querySelectorAll('[data-confirm-order]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const orderId = btn.dataset.confirmOrder;
+                    const target = orders.find(x => x.id === orderId);
+                    if (!target) return;
+                    target.confirmed = true;
+
+                    const nextPackages = (storeConfig.packages || []).map(pkg => {
+                        const hit = (target.items || []).some(it => it.kind === 'package' && it.id === pkg.id);
+                        return hit ? { ...pkg, reserved: true } : pkg;
+                    });
+                    await syncStoreConfig({ packages: nextPackages });
+
+                    if (db && !String(orderId).startsWith('local_')) {
+                        try {
+                            await setDoc(doc(db, 'elite_orders', orderId), { confirmed: true }, { merge: true });
+                        } catch (err) {
+                            showToast(`Error confirmando en nube: ${err?.code || 'sin permisos'}`);
+                        }
+                    }
+                    renderAdminOrders();
+                    showToast('Pago confirmado (✓). Reserva firme en la nube.');
+                });
+            });
+
+            box.querySelectorAll('[data-fake-order]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const orderId = btn.dataset.fakeOrder;
+                    const target = orders.find(x => x.id === orderId);
+                    if (!target) return;
+                    const nextPackages = (storeConfig.packages || []).map(pkg => {
+                        const hit = (target.items || []).some(it => it.kind === 'package' && it.id === pkg.id);
+                        return hit ? { ...pkg, reserved: false } : pkg;
+                    });
+                    const nextGranola = (storeConfig.granolaFolders || []).map(gr => {
+                        const hit = (target.items || []).find(it => it.kind === 'granola' && it.id === gr.id);
+                        return hit ? { ...gr, stock: Number(gr.stock || 0) + Number(hit.qty || 1) } : gr;
+                    });
+                    await syncStoreConfig({ packages: nextPackages, granolaFolders: nextGranola });
+                    orders = orders.filter(x => x.id !== orderId);
+                    if (db && !String(orderId).startsWith('local_')) {
+                        try { await deleteDoc(doc(db, 'elite_orders', orderId)); } catch {}
+                    }
+                    renderAdminOrders();
+                    showToast('Compra ficticia eliminada y stock devuelto.');
+                });
+            });
+
+            box.querySelectorAll('[data-delete-history]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const orderId = btn.dataset.deleteHistory;
+                    orders = orders.filter(x => x.id !== orderId);
+                    if (db && !String(orderId).startsWith('local_')) {
+                        try {
+                            await deleteDoc(doc(db, 'elite_orders', orderId));
+                        } catch (err) {
+                            showToast(`Error borrando historial: ${err?.code || 'sin permisos'}`);
+                        }
+                    }
+                    renderAdminOrders();
+                    showToast('Pedido borrado del historial (el stock se mantiene).');
+                });
+            });
+
+            box.querySelectorAll('[data-view-receipt]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const orderId = btn.dataset.viewReceipt;
+                    const target = orders.find(x => x.id === orderId);
+                    if (!target?.receiptUrl) return;
+                    $('receiptModalImg').src = target.receiptUrl;
+                    $('receiptModal').classList.remove('hidden');
+                });
+            });
+
+            box.querySelectorAll('[data-download-receipt]').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    const orderId = btn.dataset.downloadReceipt;
+                    const target = orders.find(x => x.id === orderId);
+                    if (!target?.receiptUrl) return;
+                    const url = String(target.receiptUrl);
+                    const safeName = `comprobante_${String(target.name || 'pedido').replace(/[^\w-]+/g, '_')}_${orderId}.jpg`;
+
+                    const triggerDownload = (href) => {
+                        const a = document.createElement('a');
+                        a.href = href;
+                        a.download = safeName;
+                        a.style.display = 'none';
+                        document.body.appendChild(a);
+                        a.click();
+                        setTimeout(() => a.remove(), 300);
+                    };
+
+                    const dataUrlToBlob = (dataUrl) => {
+                        const parts = dataUrl.split(',');
+                        const mimeMatch = parts[0]?.match(/data:([^;]+);base64/);
+                        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+                        const binary = atob(parts[1] || '');
+                        const len = binary.length;
+                        const bytes = new Uint8Array(len);
+                        for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+                        return new Blob([bytes], { type: mime });
+                    };
+
+                    if (url.startsWith('data:')) {
+                        try {
+                            const blob = dataUrlToBlob(url);
+                            const blobUrl = URL.createObjectURL(blob);
+                            triggerDownload(blobUrl);
+                            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+                            showToast('Descarga iniciada.');
+                        } catch {
+                            $('receiptModalImg').src = url;
+                            $('receiptModal').classList.remove('hidden');
+                            showToast('Abierto en visor: mantén presionada la imagen para guardar.');
+                        }
+                        return;
+                    }
+
+                    try {
+                        const resp = await fetch(url, { mode: 'cors' });
+                        if (!resp.ok) throw new Error('fetch');
+                        const blob = await resp.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        triggerDownload(blobUrl);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+                        showToast('Descarga iniciada.');
+                        return;
+                    } catch {}
+
+                    try {
+                        const blob = await new Promise((resolve, reject) => {
+                            const xhr = new XMLHttpRequest();
+                            xhr.open('GET', url, true);
+                            xhr.responseType = 'blob';
+                            xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve(xhr.response) : reject(new Error('xhr')));
+                            xhr.onerror = () => reject(new Error('xhr'));
+                            xhr.send();
+                        });
+                        const blobUrl = URL.createObjectURL(blob);
+                        triggerDownload(blobUrl);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+                        showToast('Descarga iniciada.');
+                    } catch {
+                        $('receiptModalImg').src = url;
+                        $('receiptModal').classList.remove('hidden');
+                        showToast('Abierto en visor: mantén presionada la imagen para guardar.');
+                    }
+                });
+            });
+        }
+
+        async function initFirebase() {
+            try {
+                const app = initializeApp(FIREBASE_CONFIG);
+                db = getFirestore(app);
+                storage = getStorage(app);
+                $('liveCloudBadge').textContent = 'En vivo · Nube';
+
+                onSnapshot(doc(db, 'elite_protein', 'main'), (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data() || {};
+                    const cloudPackages = Array.isArray(data.packages) ? data.packages : storeConfig.packages;
+                    const activeOrders = orders || [];
+                    const reservedPkgIds = new Set(
+                        activeOrders.flatMap(o => (o.items || []).filter(it => it.kind === 'package').map(it => it.id))
+                    );
+                    const mergedPackages = (cloudPackages || []).map(pkg => (
+                        reservedPkgIds.has(pkg.id) ? { ...pkg, reserved: true } : pkg
+                    ));
+
+                    const cloudGranola = Array.isArray(data.granolaFolders) ? data.granolaFolders : storeConfig.granolaFolders;
+                    const confirmedGranolaSold = new Map();
+                    for (const o of activeOrders) {
+                        if (!o.confirmed) continue;
+                        for (const it of (o.items || [])) {
+                            if (it.kind === 'granola') {
+                                confirmedGranolaSold.set(it.id, (confirmedGranolaSold.get(it.id) || 0) + (Number(it.qty) || 0));
+                            }
+                        }
+                    }
+                    const mergedGranola = (cloudGranola || []).map(gr => {
+                        const baseStock = Number(gr.stock) || 0;
+                        const sold = confirmedGranolaSold.get(gr.id) || 0;
+                        return sold > 0 && baseStock === (Number(gr.initialStock ?? baseStock))
+                            ? { ...gr, stock: Math.max(0, baseStock - sold) }
+                            : gr;
+                    });
+
+                    storeConfig = {
+                        ...storeConfig,
+                        bcvRate: typeof data.bcvRate === 'number' ? data.bcvRate : storeConfig.bcvRate,
+                        pagoMovil: data.pagoMovil || storeConfig.pagoMovil,
+                        transferencia: data.transferencia || storeConfig.transferencia,
+                        packages: mergedPackages,
+                        granolaFolders: mergedGranola,
+                        photos: data.photos && typeof data.photos === 'object' ? data.photos : storeConfig.photos
+                    };
+                    renderHeaderAndRates();
+                    renderProteinaFolders();
+                    if (selectedFolder) renderProteinaPackages();
+                    renderGranolaFolders();
+                    renderCart();
+                    if (!$('adminPanel').classList.contains('hidden')) {
+                        renderAdminPhotos();
+                        renderAdminGranola();
+                    }
+                });
+
+                onSnapshot(query(collection(db, 'elite_orders'), orderBy('createdAt', 'desc')), (snap) => {
+                    orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (!$('adminPanel').classList.contains('hidden')) renderAdminOrders();
+                });
+            } catch {
+                $('liveCloudBadge').textContent = 'Local';
+            }
+        }
+
+        setupPwaManifest();
+        renderHeaderAndRates();
+        renderProteinaFolders();
+        renderGranolaFolders();
+        renderCart();
+        initFirebase();
+        fetchBcv(true);
+    </script>
+</body>
+</html>
